@@ -442,7 +442,7 @@ body {
   to { height: 20px; }
 }
 
-/* SECRET EASTER EGG */
+/* YOUTUBE-STYLE SUBSCRIBE POPUP */
 #secretEgg {
   position: fixed;
   inset: 0;
@@ -450,31 +450,26 @@ body {
   display: none;
   align-items: center;
   justify-content: center;
-  background: rgba(3,7,20,.65);
-  backdrop-filter: blur(7px);
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(5px);
   pointer-events: none;
 }
 
 #secretEgg.show {
   display: flex;
-  animation: secretFade .35s ease;
+  animation: secretFade .3s ease;
 }
 
 .secretMessage {
-  padding: 30px 35px;
-  max-width: 90%;
-  text-align: center;
-  border: 1px solid #55ddff;
-  border-radius: 20px;
-  background: rgba(10,18,35,.97);
-  color: #55ddff;
-  font-size: 21px;
+  padding: 16px 38px;
+  border-radius: 8px;
+  background: #ff0033;
+  color: white;
+  font-size: 20px;
   font-weight: bold;
-  letter-spacing: 2px;
-  box-shadow:
-    0 0 20px rgba(85,221,255,.5),
-    0 0 55px rgba(130,90,255,.45);
-  animation: secretPop .5s ease;
+  letter-spacing: .5px;
+  box-shadow: 0 5px 25px rgba(255,0,0,.4);
+  animation: secretPop .35s ease;
 }
 
 @keyframes secretFade {
@@ -483,7 +478,7 @@ body {
 }
 
 @keyframes secretPop {
-  from { transform: scale(.75); }
+  from { transform: scale(.8); }
   to { transform: scale(1); }
 }
 
@@ -554,6 +549,11 @@ body {
   .musicControls {
     top: 15px;
     right: 15px;
+  }
+
+  .secretMessage {
+    padding: 15px 32px;
+    font-size: 18px;
   }
 }
 
@@ -677,13 +677,9 @@ body {
   </div>
 </main>
 
-<!-- SECRET MESSAGE -->
-<div id="secretEgg">
-  <div class="secretMessage">
-    ✨ YOU FOUND THE SECRET! ✨
-    <br><br>
-    AMPLYVR
-  </div>
+<!-- SUBSCRIBE POPUP -->
+<div id="secretEgg" aria-hidden="true">
+  <div class="secretMessage">SUBSCRIBE</div>
 </div>
 
 <script>
@@ -693,7 +689,6 @@ const profile = document.getElementById("profile");
 const music = document.getElementById("backgroundMusic");
 const video = document.getElementById("bgVideo");
 const avatar = document.getElementById("avatar");
-const avatarFrame = document.getElementById("avatarFrame");
 const avatarFallback = document.getElementById("avatarFallback");
 
 /* MEDIA ERROR CHECKS */
@@ -1048,38 +1043,43 @@ card.addEventListener("mouseleave", () => {
     "perspective(1000px) rotateY(0deg) rotateX(0deg)";
 });
 
-/* THREE-CLICK AVATAR EASTER EGG */
-let avatarClicks = 0;
-let avatarClickTimer = null;
+/* THREE-CLICK FULL-SCREEN SUBSCRIBE EASTER EGG */
+let secretClicks = 0;
+let secretClickTimer = null;
 let secretMessageTimer = null;
 
 const secretEgg = document.getElementById("secretEgg");
 
-avatarFrame.addEventListener("click", (event) => {
-  event.stopPropagation();
+document.addEventListener("click", event => {
+  // Ignore clicks while the popup is showing
+  if (event.target.closest("#secretEgg")) return;
 
-  avatarClicks++;
+  secretClicks++;
 
-  console.log("Avatar clicks:", avatarClicks);
-
-  if (avatarClicks === 1) {
-    avatarClickTimer = setTimeout(() => {
-      avatarClicks = 0;
-      console.log("Easter egg click timer reset.");
+  // Start the five-second window on the first click
+  if (secretClicks === 1) {
+    secretClickTimer = setTimeout(() => {
+      secretClicks = 0;
+      secretClickTimer = null;
     }, 5000);
   }
 
-  if (avatarClicks >= 3) {
-    clearTimeout(avatarClickTimer);
-    avatarClicks = 0;
+  // Three clicks unlock the popup
+  if (secretClicks >= 3) {
+    clearTimeout(secretClickTimer);
+    secretClickTimer = null;
+    secretClicks = 0;
 
     secretEgg.classList.add("show");
+    secretEgg.setAttribute("aria-hidden", "false");
 
     clearTimeout(secretMessageTimer);
 
+    // Hide the popup after five seconds
     secretMessageTimer = setTimeout(() => {
       secretEgg.classList.remove("show");
-    }, 3000);
+      secretEgg.setAttribute("aria-hidden", "true");
+    }, 5000);
   }
 });
 
