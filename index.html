@@ -241,6 +241,7 @@ body {
   background-size: 200% 200%;
   animation: ringGlow 4s linear infinite;
   transition: transform .4s;
+  cursor: pointer;
 }
 
 .avatarFrame:hover {
@@ -259,9 +260,9 @@ body {
   object-fit: cover;
   object-position: center 35%;
   border: 3px solid #10172a;
+  cursor: pointer;
 }
 
-/* AVATAR ERROR */
 .avatarFallback {
   display: none;
   width: 100%;
@@ -441,6 +442,51 @@ body {
   to { height: 20px; }
 }
 
+/* SECRET EASTER EGG */
+#secretEgg {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3,7,20,.65);
+  backdrop-filter: blur(7px);
+  pointer-events: none;
+}
+
+#secretEgg.show {
+  display: flex;
+  animation: secretFade .35s ease;
+}
+
+.secretMessage {
+  padding: 30px 35px;
+  max-width: 90%;
+  text-align: center;
+  border: 1px solid #55ddff;
+  border-radius: 20px;
+  background: rgba(10,18,35,.97);
+  color: #55ddff;
+  font-size: 21px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  box-shadow:
+    0 0 20px rgba(85,221,255,.5),
+    0 0 55px rgba(130,90,255,.45);
+  animation: secretPop .5s ease;
+}
+
+@keyframes secretFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes secretPop {
+  from { transform: scale(.75); }
+  to { transform: scale(1); }
+}
+
 /* LOADER */
 #loader {
   position: fixed;
@@ -524,14 +570,7 @@ body {
 <body>
 
 <!-- BACKGROUND VIDEO -->
-<video
-  id="bgVideo"
-  autoplay
-  muted
-  loop
-  playsinline
-  preload="auto"
->
+<video id="bgVideo" autoplay muted loop playsinline preload="auto">
   <source src="Videos/Background.mp4" type="video/mp4">
 </video>
 
@@ -556,16 +595,10 @@ body {
 </div>
 
 <!-- MUSIC -->
-<audio
-  id="backgroundMusic"
-  src="audio/song.mp3"
-  loop
-  preload="auto"
-></audio>
+<audio id="backgroundMusic" src="audio/song.mp3" loop preload="auto"></audio>
 
 <!-- MUSIC CONTROLS -->
 <div class="musicControls" id="musicControls">
-
   <div class="visualizer paused" id="visualizer">
     <span></span><span></span><span></span>
     <span></span><span></span><span></span>
@@ -601,7 +634,7 @@ body {
   <div class="cardMotion">
     <div class="profileCard">
 
-      <div class="avatarFrame">
+      <div class="avatarFrame" id="avatarFrame">
         <img
           src="Images/avatar.jpg"
           class="avatar"
@@ -620,38 +653,38 @@ body {
       </div>
 
       <div class="socials">
-
-        <a
-          class="socialButton"
-          href="https://www.youtube.com/@AmplyVR"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a class="socialButton"
+           href="https://www.youtube.com/@AmplyVR"
+           target="_blank" rel="noopener noreferrer">
           <svg class="socialIcon" viewBox="0 0 24 24">
             <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6z"/>
           </svg>
           YouTube
         </a>
 
-        <a
-          class="socialButton"
-          href="https://discord.gg/kgeyGkbZVQ"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a class="socialButton"
+           href="https://discord.gg/kgeyGkbZVQ"
+           target="_blank" rel="noopener noreferrer">
           <svg class="socialIcon" viewBox="0 0 24 24">
             <path d="M19.7 5.1a19.5 19.5 0 0 0-4.8-1.5l-.6 1.2a18 18 0 0 0-4.6 0l-.6-1.2a19.5 19.5 0 0 0-4.8 1.5C1.3 9.6.5 14 .9 18.4a19.7 19.7 0 0 0 5.9 3l1.3-2.1-2.1-1 .5-.4c4 1.9 8.4 1.9 12.3 0l.5.4-2.1 1 1.3 2.1a19.7 19.7 0 0 0 5.9-3c.5-5.1-.8-9.5-4.7-13.3z"/>
           </svg>
           Discord
         </a>
-
       </div>
 
       <div class="footer">LOVE AMPLY</div>
-
     </div>
   </div>
 </main>
+
+<!-- SECRET MESSAGE -->
+<div id="secretEgg">
+  <div class="secretMessage">
+    ✨ YOU FOUND THE SECRET! ✨
+    <br><br>
+    AMPLYVR
+  </div>
+</div>
 
 <script>
 /* ELEMENTS */
@@ -659,8 +692,8 @@ const intro = document.getElementById("intro");
 const profile = document.getElementById("profile");
 const music = document.getElementById("backgroundMusic");
 const video = document.getElementById("bgVideo");
-
 const avatar = document.getElementById("avatar");
+const avatarFrame = document.getElementById("avatarFrame");
 const avatarFallback = document.getElementById("avatarFallback");
 
 /* MEDIA ERROR CHECKS */
@@ -702,7 +735,6 @@ function enterSite() {
 
   music.volume = .5;
   music.play().catch(() => {});
-
   video.play().catch(() => {});
 
   setTimeout(() => {
@@ -724,7 +756,6 @@ intro.addEventListener("keydown", e => {
 /* MUSIC CONTROLS */
 const playButton = document.getElementById("playButton");
 const muteButton = document.getElementById("muteButton");
-
 const playIcon = document.getElementById("playIcon");
 const pauseIcon = document.getElementById("pauseIcon");
 const volumeIcon = document.getElementById("volumeIcon");
@@ -757,7 +788,6 @@ playButton.addEventListener("click", () => {
   } else {
     music.pause();
   }
-
   updateMusicButtons();
 });
 
@@ -908,7 +938,6 @@ function animateRipples() {
 }
 
 resizeRippleCanvas();
-
 window.addEventListener("resize", resizeRippleCanvas);
 
 document.addEventListener("click", e => {
@@ -1018,54 +1047,42 @@ card.addEventListener("mouseleave", () => {
   card.style.transform =
     "perspective(1000px) rotateY(0deg) rotateX(0deg)";
 });
-  
-/* AVATAR SECRET EASTER EGG */
-let avatarClicks = 0;
-let avatarClickTimer;
 
-avatar.addEventListener("click", (e) => {
-  e.stopPropagation();
+/* THREE-CLICK AVATAR EASTER EGG */
+let avatarClicks = 0;
+let avatarClickTimer = null;
+let secretMessageTimer = null;
+
+const secretEgg = document.getElementById("secretEgg");
+
+avatarFrame.addEventListener("click", (event) => {
+  event.stopPropagation();
 
   avatarClicks++;
 
-  clearTimeout(avatarClickTimer);
+  console.log("Avatar clicks:", avatarClicks);
 
-  avatarClickTimer = setTimeout(() => {
-    avatarClicks = 0;
-  }, 1000);
+  if (avatarClicks === 1) {
+    avatarClickTimer = setTimeout(() => {
+      avatarClicks = 0;
+      console.log("Easter egg click timer reset.");
+    }, 5000);
+  }
 
   if (avatarClicks >= 3) {
+    clearTimeout(avatarClickTimer);
     avatarClicks = 0;
 
-    const secret = document.createElement("div");
+    secretEgg.classList.add("show");
 
-    secret.textContent = "✨ You found the secret! AmplyVR ✨";
+    clearTimeout(secretMessageTimer);
 
-    Object.assign(secret.style, {
-      position: "fixed",
-      top: "50%",
-      left: "50%",
-      transform: "translate(-50%, -50%)",
-      padding: "25px 35px",
-      background: "rgba(10, 18, 35, 0.97)",
-      border: "1px solid #55ddff",
-      borderRadius: "18px",
-      color: "#55ddff",
-      fontSize: "18px",
-      textAlign: "center",
-      zIndex: "10001",
-      boxShadow: "0 0 35px rgba(85,221,255,.6)",
-      animation: "cardAppear .4s ease"
-    });
-
-    document.body.appendChild(secret);
-
-    setTimeout(() => {
-      secret.remove();
+    secretMessageTimer = setTimeout(() => {
+      secretEgg.classList.remove("show");
     }, 3000);
   }
 });
-</script>
 
+</script>
 </body>
 </html>
